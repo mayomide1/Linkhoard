@@ -149,6 +149,12 @@ const App = () => {
   return (
     <>
       <div className="app">
+        <header className="page-header">
+          <h1 className="page-title">Linkhoard</h1>
+          <p className="page-subtitle">
+            Group the links you want to come back to.
+          </p>
+        </header>
         {isLoggedIn === false && (
           <div className="login-view">
             <div className="login-card">
@@ -180,13 +186,6 @@ const App = () => {
           <>
             {!openLabel && (
               <>
-                <header className="page-header">
-                  <h1 className="page-title">Your labels</h1>
-                  <p className="page-subtitle">
-                    Group the links you want to come back to.
-                  </p>
-                </header>
-
                 <div className="create-bar">
                   <input
                     className="input"
