@@ -153,7 +153,7 @@ const App = () => {
           <div className="login-view">
             <div className="login-card">
               <div className="field">
-                <label className="field-label" htmlFor="password">
+                <label className="login-title" htmlFor="password">
                   Password
                 </label>
                 <input
