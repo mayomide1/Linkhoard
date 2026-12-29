@@ -6,6 +6,8 @@ import { MdDelete } from "react-icons/md";
 const App = () => {
   const url = import.meta.env.VITE_API_URL;
 
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [password, setPassword] = useState("");
   const [labelName, setLabelName] = useState("");
   const [linkURL, setLinkURL] = useState("");
   const [linkName, setLinkName] = useState("");
@@ -20,6 +22,15 @@ const App = () => {
   const [openLabel, setOpenLabel] = useState(false);
   const [creating, setCreating] = useState(false);
   const [savingUrl, setSavingUrl] = useState(false);
+
+  function login() {
+    if (password === import.meta.env.VITE_PASSWORD) {
+      alert("Login successful");
+      setIsLoggedIn(true);
+    } else {
+      alert("Incorrect password");
+    }
+  }
 
   async function renderLabels() {
     try {
@@ -138,213 +149,249 @@ const App = () => {
   return (
     <>
       <div className="app">
-        {!openLabel && (
-          <>
-            <header className="page-header">
-              <h1 className="page-title">Your labels</h1>
-              <p className="page-subtitle">
-                Group the links you want to come back to.
-              </p>
-            </header>
-
-            <div className="create-bar">
-              <input
-                className="input"
-                type="text"
-                placeholder="Enter a custom label (e.g., Cooking Inspiration)"
-                value={labelName}
-                onChange={(e) => setLabelName(e.target.value)}
-              />
+        {isLoggedIn === false && (
+          <div className="login-view">
+            <div className="login-card">
+              <div className="field">
+                <label className="field-label" htmlFor="password">
+                  Password
+                </label>
+                <input
+                  id="password"
+                  className="input"
+                  type="password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && login()}
+                />
+              </div>
               <button
-                className="btn btn-primary"
-                disabled={creating}
-                onClick={() => {
-                  {
-                    isEditingLabel ? handleEditLabel(editingId) : createLabel();
-                  }
-                }}
+                className="btn btn-primary login-btn"
+                onClick={() => login()}
               >
-                {creating ? (
-                  <>{isEditingLabel ? "Editing" : "Creating"}Label</>
-                ) : (
-                  <>
-                    {" "}
-                    {isEditingLabel ? (
-                      "Edit"
+                Continue
+              </button>
+            </div>
+          </div>
+        )}
+
+        {isLoggedIn === true && (
+          <>
+            {!openLabel && (
+              <>
+                <header className="page-header">
+                  <h1 className="page-title">Your labels</h1>
+                  <p className="page-subtitle">
+                    Group the links you want to come back to.
+                  </p>
+                </header>
+
+                <div className="create-bar">
+                  <input
+                    className="input"
+                    type="text"
+                    placeholder="Enter a custom label (e.g., Cooking Inspiration)"
+                    value={labelName}
+                    onChange={(e) => setLabelName(e.target.value)}
+                  />
+                  <button
+                    className="btn btn-primary"
+                    disabled={creating}
+                    onClick={() => {
+                      {
+                        isEditingLabel
+                          ? handleEditLabel(editingId)
+                          : createLabel();
+                      }
+                    }}
+                  >
+                    {creating ? (
+                      <>{isEditingLabel ? "Editing" : "Creating"}Label</>
                     ) : (
                       <>
                         {" "}
-                        <IoMdAdd /> Create
+                        {isEditingLabel ? (
+                          "Edit"
+                        ) : (
+                          <>
+                            {" "}
+                            <IoMdAdd /> Create
+                          </>
+                        )}{" "}
+                        Label
                       </>
-                    )}{" "}
-                    Label
-                  </>
-                )}
-              </button>
-            </div>
-
-            <div className="label-list">
-              {loading ? (
-                <h2 className="label-name" style={{textAlign: "center"}}>Loading....</h2>
-              ) : allLabels.length === 0 ? (
-                <div className="empty-state">
-                  <p className="empty-text">
-                    No activity yet. Create a new label to get started.
-                  </p>
+                    )}
+                  </button>
                 </div>
-              ) : (
-                allLabels.map((label) => {
-                  return (
-                    <div
-                      key={label._id}
-                      className="label-card"
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => {
-                        setOpenLabel(true);
-                        setLabel(label);
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          setOpenLabel(true);
-                          setLabel(label);
-                        }
-                      }}
-                    >
-                      <div className="label-info">
-                        <h2 className="label-name">{label.labelName}</h2>
-                        <p className="label-count">
-                          You have{" "}
-                          <span className="label-count-number">
-                            {label.links.length}
-                          </span>{" "}
-                          {label.links.length > 1 ? "links" : "link"} here
-                        </p>
-                        <p className="meta">{label.date}</p>
-                      </div>
-                      <div className="label-actions">
-                        <button
-                          className="btn btn-ghost"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            setEditingId(label._id);
-                            setLabelName(label.labelName);
-                            setIsEditingLabel(true);
-                          }}
-                        >
-                          Edit
-                        </button>
-                        <button
-                          className="btn btn-danger"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            deleteLabel(label._id);
-                          }}
-                        >
-                          <MdDelete /> Delete
-                        </button>
-                      </div>
+
+                <div className="label-list">
+                  {loading ? (
+                    <h2 className="label-name" style={{ textAlign: "center" }}>
+                      Loading....
+                    </h2>
+                  ) : allLabels.length === 0 ? (
+                    <div className="empty-state">
+                      <p className="empty-text">
+                        No activity yet. Create a new label to get started.
+                      </p>
                     </div>
-                  );
-                })
-              )}
-            </div>
-          </>
-        )}
-
-        {openLabel && (
-          <>
-            <header className="detail-header">
-              <button
-                className="btn btn-ghost"
-                onClick={() => {
-                  setOpenLabel(false);
-                }}
-              >
-                <IoMdArrowBack /> Back
-              </button>
-              <h2 className="page-title">{label.labelName}</h2>
-            </header>
-
-            <div className="link-form">
-              <div className="field">
-                <label className="field-label">URL</label>
-                <input
-                  className="input"
-                  type="text"
-                  placeholder="Enter a URL to save"
-                  value={linkURL}
-                  onChange={(e) => setLinkURL(e.target.value)}
-                />
-              </div>
-              <div className="field">
-                <label className="field-label">Name</label>
-                <input
-                  className="input"
-                  type="text"
-                  placeholder="Enter a name for the url"
-                  value={linkName}
-                  onChange={(e) => setLinkName(e.target.value)}
-                />
-              </div>
-              <button
-                className="btn btn-primary"
-                disabled={savingUrl}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleSaveURL(label._id);
-                }}
-              >
-                {savingUrl ? "Saving URL.." : "Save URL"}
-              </button>
-            </div>
-
-            <div className="link-list">
-              {label.links.length === 0 ? (
-                <div className="empty-state">
-                  <p className="empty-text">
-                    No Link saved yet. When you save a link, it will show here.
-                  </p>
+                  ) : (
+                    allLabels.map((label) => {
+                      return (
+                        <div
+                          key={label._id}
+                          className="label-card"
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => {
+                            setOpenLabel(true);
+                            setLabel(label);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              setOpenLabel(true);
+                              setLabel(label);
+                            }
+                          }}
+                        >
+                          <div className="label-info">
+                            <h2 className="label-name">{label.labelName}</h2>
+                            <p className="label-count">
+                              You have{" "}
+                              <span className="label-count-number">
+                                {label.links.length}
+                              </span>{" "}
+                              {label.links.length > 1 ? "links" : "link"} here
+                            </p>
+                            <p className="meta">{label.date}</p>
+                          </div>
+                          <div className="label-actions">
+                            <button
+                              className="btn btn-ghost"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setEditingId(label._id);
+                                setLabelName(label.labelName);
+                                setIsEditingLabel(true);
+                              }}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              className="btn btn-danger"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                deleteLabel(label._id);
+                              }}
+                            >
+                              <MdDelete /> Delete
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
                 </div>
-              ) : (
-                label.links.map((link) => {
-                  return (
-                    <a
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <div key={link._id} className="link-item">
-                        <div className="link-info">
-                          <a
-                            className="link-anchor"
-                            href={link.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {link.linkName}
-                          </a>
-                          <p className="meta">{link.date}</p>
-                        </div>
-                        <div className="link-actions">
-                          <button
-                            className="btn btn-danger"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              deleteLinkURL(label._id, link._id);
-                            }}
-                          >
-                            <MdDelete /> Delete
-                          </button>
-                        </div>
-                      </div>
-                    </a>
-                  );
-                })
-              )}
-            </div>
+              </>
+            )}
+
+            {openLabel && (
+              <>
+                <header className="detail-header">
+                  <button
+                    className="btn btn-ghost"
+                    onClick={() => {
+                      setOpenLabel(false);
+                    }}
+                  >
+                    <IoMdArrowBack /> Back
+                  </button>
+                  <h2 className="page-title">{label.labelName}</h2>
+                </header>
+
+                <div className="link-form">
+                  <div className="field">
+                    <label className="field-label">URL</label>
+                    <input
+                      className="input"
+                      type="text"
+                      placeholder="Enter a URL to save"
+                      value={linkURL}
+                      onChange={(e) => setLinkURL(e.target.value)}
+                    />
+                  </div>
+                  <div className="field">
+                    <label className="field-label">Name</label>
+                    <input
+                      className="input"
+                      type="text"
+                      placeholder="Enter a name for the url"
+                      value={linkName}
+                      onChange={(e) => setLinkName(e.target.value)}
+                    />
+                  </div>
+                  <button
+                    className="btn btn-primary"
+                    disabled={savingUrl}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleSaveURL(label._id);
+                    }}
+                  >
+                    {savingUrl ? "Saving URL.." : "Save URL"}
+                  </button>
+                </div>
+
+                <div className="link-list">
+                  {label.links.length === 0 ? (
+                    <div className="empty-state">
+                      <p className="empty-text">
+                        No Link saved yet. When you save a link, it will show
+                        here.
+                      </p>
+                    </div>
+                  ) : (
+                    label.links.map((link) => {
+                      return (
+                        <a
+                          href={link.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <div key={link._id} className="link-item">
+                            <div className="link-info">
+                              <a
+                                className="link-anchor"
+                                href={link.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                {link.linkName}
+                              </a>
+                              <p className="meta">{link.date}</p>
+                            </div>
+                            <div className="link-actions">
+                              <button
+                                className="btn btn-danger"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  deleteLinkURL(label._id, link._id);
+                                }}
+                              >
+                                <MdDelete /> Delete
+                              </button>
+                            </div>
+                          </div>
+                        </a>
+                      );
+                    })
+                  )}
+                </div>
+              </>
+            )}
           </>
         )}
       </div>
