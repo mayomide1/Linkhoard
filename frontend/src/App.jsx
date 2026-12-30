@@ -206,7 +206,7 @@ const App = () => {
                     }}
                   >
                     {creating ? (
-                      <>{isEditingLabel ? "Editing" : "Creating"}Label</>
+                      <>{isEditingLabel ? "Editing " : "Creating "}Label</>
                     ) : (
                       <>
                         {" "}
